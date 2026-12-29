@@ -61,4 +61,4 @@ The optional [Finnhub](https://finnhub.io/) key adds company fundamentals; there
 
 ## Licence
 
-[Apache License 2.0](LICENSE). Built with Mudita's [Mindful Design](https://github.com/mudita/MMD) library (Apache-2.0).
+[MIT License](LICENSE). Built with Mudita's [Mindful Design](https://github.com/mudita/MMD) library (Apache-2.0).
