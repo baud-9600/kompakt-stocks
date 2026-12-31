@@ -65,8 +65,10 @@ fun EtfScreen(onBack: () -> Unit, onDone: () -> Unit) {
         loading = false
     }
     LaunchedEffect(query, choices) {
-        if (query.isNotEmpty()) delay(250)
-        val found = withContext(Dispatchers.Default) { Etfs.search(choices, query) }
+        if (query.isNotEmpty()) delay(350)
+        val local = withContext(Dispatchers.Default) { Etfs.search(choices, query) }
+        val global = if (query.trim().length >= 2) Etfs.searchJustEtf(query) else emptyList()
+        val found = local + global.filter { g -> local.none { it.source == Etfs.Source.GLOBAL && it.id == g.id } }
         if (found != results) {
             results = found
             list.scrollToItem(0)
@@ -133,7 +135,10 @@ fun EtfScreen(onBack: () -> Unit, onDone: () -> Unit) {
                         applying = ch
                         scope.launch {
                             try {
-                                val entries = if (ch.bundled) Holdings.seed(context) else Etfs.topHoldings(context, ch.ticker)
+                                val entries = when (ch.source) {
+                                    Etfs.Source.US -> Etfs.topHoldings(context, ch.ticker)
+                                    Etfs.Source.GLOBAL -> Etfs.globalHoldings(context, ch.id)
+                                }
                                 if (entries.isEmpty()) {
                                     problem = ui(R.string.etf_no_holdings, ch.ticker)
                                     applying = null
@@ -157,8 +162,11 @@ fun EtfScreen(onBack: () -> Unit, onDone: () -> Unit) {
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(Modifier.weight(1f)) {
-                        TextMMD(if (ch.bundled) ch.name else ch.ticker, fontSize = 20.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-                        TextMMD(if (ch.bundled) stringResource(R.string.etf_bundled) else ch.name, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        TextMMD(ch.ticker, fontSize = 20.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                        TextMMD(
+                            if (ch.source == Etfs.Source.GLOBAL) "${ch.name} · ${ch.market}" else ch.name,
+                            style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        )
                     }
                 }
                 HorizontalDividerMMD(thickness = 1.dp)

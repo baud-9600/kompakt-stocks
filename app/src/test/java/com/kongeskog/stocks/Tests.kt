@@ -291,45 +291,6 @@ class SymbolsTest {
     }
 }
 
-class HoldingsTest {
-    private val asset = """
-        # Amundi MSCI ACWI II (IE000B92KXM1)
-        # symbol	name	exchange	country	currency	weight	isin	tradable
-        AAPL	Apple Inc.	UW	United States	USD	0.0514	US0378331005	1
-        2330 TT	TAIWAN SEMICONDUCTOR MANUFACTURING	TT	Taiwan	TWD	0.0159	TW0002330008	0
-        MSFT	Microsoft Corporation	UW	United States	USD	0.0319	US5949181045	1
-        NVDA	NVIDIA Corporation	UW	United States	USD	0.0294	US67066G1040	1
-    """.trimIndent()
-
-    @Test
-    fun parsesHoldingsAndSkipsComments() {
-        val list = Holdings.parse(asset)
-        assertEquals(4, list.size)
-        assertEquals("AAPL", list[0].symbol)
-        assertEquals("Apple Inc.", list[0].name)
-        assertEquals(0.0514, list[0].weight, 0.0)
-        assertTrue(list[0].tradable)
-        assertEquals("2330 TT", list[1].symbol)
-        assertEquals("Taiwan", list[1].country)
-        assertFalse(list[1].tradable)
-    }
-
-    @Test
-    fun seedTakesTheLargestTradableHoldingsInOrder() {
-        val seed = Holdings.seed(Holdings.parse(asset), 2)
-        assertEquals(listOf(Entry("AAPL", "Apple Inc."), Entry("MSFT", "Microsoft Corporation")), seed)
-    }
-
-    @Test
-    fun mergeKeepsUsNamesAndAddsWorldwideSymbols() {
-        val base = listOf(Entry("AAPL", "Apple Inc."), Entry("AA", "Alcoa Corporation"))
-        val merged = Holdings.merge(base, Holdings.parse(asset))
-        assertEquals(listOf("AAPL", "AA", "2330 TT", "MSFT", "NVDA"), merged.map { it.symbol })
-        assertEquals("Apple Inc.", merged.first().name)
-        assertEquals("TAIWAN SEMICONDUCTOR MANUFACTURING", merged[2].name)
-    }
-}
-
 class EtfsTest {
     @Test
     fun catalogMergesListsAndRemovesDuplicates() {
@@ -345,6 +306,29 @@ class EtfsTest {
     }
 
     @Test
+    fun justEtfSearchParsesRows() {
+        val json = """{"data":[{"isin":"IE000B92KXM1","name":"Amundi MSCI ACWI II UCITS ETF Acc","ticker":"MWAC"}]}"""
+        val list = Etfs.parseJustEtf(json)
+        assertEquals(1, list.size)
+        assertEquals("MWAC", list[0].ticker)
+        assertEquals("IE000B92KXM1", list[0].id)
+        assertEquals(Etfs.Source.GLOBAL, list[0].source)
+    }
+
+    @Test
+    fun justEtfTopHoldingsAreParsedInOrder() {
+        val html = """
+            <tr data-testid="etf-holdings_top-holdings_row"><a href="/en/stock-profiles/US0378331005">Apple</a>
+            <span data-testid="tl_etf-holdings_top-holdings_value_percentage">5.33%</span></tr>
+            <tr data-testid="etf-holdings_top-holdings_row"><a href="/en/stock-profiles/US67066G1040">NVIDIA</a>
+            <span data-testid="tl_etf-holdings_top-holdings_value_percentage">3.60%</span></tr>
+        """.trimIndent()
+        val top = Etfs.parseJustEtfTopHoldings(html)
+        assertEquals(listOf("US0378331005", "US67066G1040"), top.map { it.isin })
+        assertEquals(5.33, top[0].weight, 0.0)
+    }
+
+    @Test
     fun holdingsAreFilteredToUsListedAndSortedByWeight() {
         val names = mapOf("AAPL" to "Apple Inc.", "MSFT" to "Microsoft Corporation", "NVDA" to "NVIDIA Corporation")
         val json = """{"holdings":{"NVDA":8.38,"AAPL":7.36,"2330.TW":4.09,"MSFT":5.77,"UNKNOWN":1.0}}"""
@@ -356,16 +340,25 @@ class EtfsTest {
     }
 
     @Test
+    fun openFigiMapsIsinsToUsSymbols() {
+        val names = mapOf("AAPL" to "Apple Inc.", "MSFT" to "Microsoft Corporation")
+        val json = """[{"data":[{"ticker":"AAPL","exchCode":"US"}]},{"data":[{"ticker":"005930","exchCode":"KS"},{"ticker":"MSFT","exchCode":"US"}]}]"""
+        assertEquals(
+            listOf(Entry("AAPL", "Apple Inc."), Entry("MSFT", "Microsoft Corporation")),
+            Etfs.mapOpenFigi(listOf("US0378331005", "US5949181045"), json, names),
+        )
+    }
+
+    @Test
     fun searchRanksTickerThenNameAndReturnsAllWhenBlank() {
         val list = listOf(
-            Etfs.Choice("VOO", "Vanguard S&P 500 ETF"),
-            Etfs.Choice("VOOG", "Vanguard S&P 500 Growth ETF"),
-            Etfs.Choice("ACWI", "iShares MSCI ACWI ETF"),
-            Etfs.Choice("AMUNDI", "Amundi MSCI ACWI", bundled = true),
+            Etfs.Choice("VOO", "Vanguard S&P 500 ETF", "VOO", Etfs.Source.US, "US"),
+            Etfs.Choice("VOOG", "Vanguard S&P 500 Growth ETF", "VOOG", Etfs.Source.US, "US"),
+            Etfs.Choice("ACWI", "iShares MSCI ACWI ETF", "ACWI", Etfs.Source.US, "US"),
+            Etfs.Choice("MWAC", "Amundi MSCI ACWI II UCITS ETF Acc", "IE000B92KXM1", Etfs.Source.GLOBAL, "justETF"),
         )
         assertEquals(list, Etfs.search(list, "  "))
-        assertEquals(listOf("ACWI", "AMUNDI"), Etfs.search(list, "acwi").map { it.ticker })
-        assertTrue(Etfs.search(list, "acwi").last().bundled)
+        assertEquals(listOf("ACWI", "MWAC"), Etfs.search(list, "acwi").map { it.ticker })
         assertEquals(listOf("VOO", "VOOG"), Etfs.search(list, "voo").map { it.ticker })
     }
 }

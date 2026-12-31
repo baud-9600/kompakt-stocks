@@ -16,7 +16,7 @@ object Symbols {
         } catch (e: IOException) {
             ""
         }
-        Holdings.merge(parse(text), c).also { list = it }
+        parse(text).also { list = it }
     }
 
     /** Fetches the list again when the copy in use (saved, or the one shipped with the app) is a month old. */
@@ -28,7 +28,7 @@ object Symbols {
             val fresh = Providers.assets()
             if (fresh.size < 1000) return // a truncated reply must not replace a good list
             withContext(Dispatchers.IO) { Disk.write(Disk.symbols, format(fresh)) }
-            list = Holdings.merge(fresh, c)
+            list = fresh
         } catch (e: IOException) {
         } catch (e: ApiError) {
         }

@@ -42,12 +42,6 @@ import java.time.ZoneId
 @Composable
 fun DetailScreen(entry: Entry, onBack: () -> Unit) {
     val symbol = entry.symbol
-    val context = LocalContext.current
-    val holding = remember(symbol) { Holdings.find(context, symbol) }
-    if (holding != null && !holding.tradable) {
-        HoldingScreen(holding, onBack)
-        return
-    }
     val resumed = LocalResumed.current
     val h24 = DateFormat.is24HourFormat(LocalContext.current)
     val zone = remember { ZoneId.systemDefault() }
@@ -157,33 +151,6 @@ fun DetailScreen(entry: Entry, onBack: () -> Unit) {
             }
         } else {
             Stats(d)
-        }
-    }
-}
-
-/** A worldwide constituent without a US listing: the fund's facts, but no Alpaca price. */
-@Composable
-private fun HoldingScreen(h: Holdings.Info, onBack: () -> Unit) {
-    Column(Modifier.fillMaxSize()) {
-        AppBar(h.symbol, onBack)
-        Column(Modifier.fillMaxWidth().padding(16.dp)) {
-            TextMMD(h.name, style = MaterialTheme.typography.bodyLarge)
-            Column(Modifier.padding(top = 16.dp)) {
-                listOf(
-                    stringResource(R.string.holding_country) to h.country,
-                    stringResource(R.string.holding_exchange) to h.exchange,
-                    stringResource(R.string.holding_currency) to h.currency,
-                    stringResource(R.string.holding_weight) to percent(h.weight * 100),
-                    stringResource(R.string.holding_isin) to h.isin,
-                ).forEach { (label, value) ->
-                    Row(Modifier.fillMaxWidth().height(44.dp), verticalAlignment = Alignment.CenterVertically) {
-                        TextMMD(label, Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, maxLines = 1)
-                        TextMMD(value, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.End)
-                    }
-                    HorizontalDividerMMD(thickness = 1.dp)
-                }
-            }
-            TextMMD(stringResource(R.string.holding_unlisted), Modifier.padding(top = 16.dp), style = MaterialTheme.typography.bodySmall)
         }
     }
 }

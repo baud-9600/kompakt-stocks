@@ -110,7 +110,6 @@ fun SearchScreen(state: SearchState, onBack: () -> Unit, onOpen: (Entry) -> Unit
         } else {
             ScrollList(Modifier.weight(1f), state.list) {
                 items(state.results, key = { it.symbol }) { e ->
-                    val infoOnly = remember(e.symbol) { Holdings.find(context, e.symbol)?.tradable == false }
                     Row(
                         Modifier.fillMaxWidth().height(64.dp).clickable {
                             focus.clearFocus()
@@ -124,7 +123,7 @@ fun SearchScreen(state: SearchState, onBack: () -> Unit, onOpen: (Entry) -> Unit
                         }
                         if (Store.has(e.symbol)) {
                             IconButton(onClick = { Store.remove(e.symbol) }) { Icon(Icons.Outlined.Check, stringResource(R.string.remove_from_list)) }
-                        } else if (!Store.full && !infoOnly) {
+                        } else if (!Store.full) {
                             IconButton(onClick = { Store.add(e) }) { Icon(Icons.Outlined.Add, stringResource(R.string.add_to_list)) }
                         }
                     }
