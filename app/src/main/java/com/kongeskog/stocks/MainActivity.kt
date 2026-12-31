@@ -26,7 +26,6 @@ private sealed interface Sub {
     data class Detail(val entry: Entry) : Sub
     data object Search : Sub
     data object Settings : Sub
-    data object Keys : Sub
     data object Etfs : Sub
 }
 
@@ -74,8 +73,7 @@ private fun App() {
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         when (val top = stack.lastOrNull()) {
             is Sub.Detail -> key(top.entry.symbol) { DetailScreen(top.entry, ::pop) }
-            Sub.Settings -> SettingsScreen(::pop, onKey = { stack.add(Sub.Keys) }, onEtfs = { stack.add(Sub.Etfs) })
-            Sub.Keys -> KeysScreen(::pop)
+            Sub.Settings -> SettingsScreen(::pop, onEtfs = { stack.add(Sub.Etfs) })
             Sub.Etfs -> EtfScreen(::pop) {
                 stack.clear()
                 scope.launch { watchlist.scrollToItem(0) }

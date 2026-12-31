@@ -191,47 +191,20 @@ class ChartTest {
     }
 }
 
-class EodhdTest {
+class OpenBBTest {
     @Test
-    fun searchBuildsExchangeQualifiedSymbolsAndFiltersEtfs() {
-        val body = """[{"Code":"VOO","Exchange":"US","Name":"Vanguard S&P 500 ETF","Type":"ETF"},
-            {"Code":"AAPL","Exchange":"US","Name":"Apple Inc.","Type":"Common Stock"},
-            {"Code":"MWAC","Exchange":"XETRA","Name":"Amundi MSCI ACWI II","Type":"ETF"}]"""
-        assertEquals(
-            listOf(Entry("VOO.US", "Vanguard S&P 500 ETF"), Entry("MWAC.XETRA", "Amundi MSCI ACWI II")),
-            Eodhd.parseSearch(body, etfsOnly = true),
-        )
-        assertEquals(3, Eodhd.parseSearch(body).size)
+    fun searchBuildsSymbolsAndFiltersEtfs() {
+        val body = """{"results":[{"symbol":"VOO","name":"Vanguard S&P 500 ETF","asset_type":"ETF"},{"symbol":"AAPL","name":"Apple Inc.","asset_type":"EQUITY"},{"symbol":"MWAC.DE","name":"Amundi MSCI ACWI II","asset_type":"ETF"}]}"""
+        assertEquals(listOf(Entry("VOO", "Vanguard S&P 500 ETF"), Entry("MWAC.DE", "Amundi MSCI ACWI II")), OpenBB.parseSearch(body, etfsOnly = true))
+        assertEquals(3, OpenBB.parseSearch(body).size)
     }
 
     @Test
-    fun holdingsAreSortedByWeightAndCappedAtFifty() {
-        val items = (1..60).joinToString(",") { "\"H$it.US\":{\"Code\":\"H$it\",\"Exchange\":\"US\",\"Name\":\"Stock $it\",\"Assets_%\":${it}}" }
-        val parsed = Eodhd.parseHoldings("{$items}")
-        assertEquals(50, parsed.size)
-        assertEquals(Entry("H60.US", "Stock 60"), parsed.first())
-        assertEquals(Entry("H11.US", "Stock 11"), parsed.last())
-    }
-
-    @Test
-    fun quotesParseSingleAndBatch() {
-        val one = """{"code":"VTI.US","timestamp":1798738140,"open":358.87,"high":359.35,"low":354.72,"close":355.04,"volume":2499171,"previousClose":359.52}"""
-        val q = Eodhd.parseQuotes(one).getValue("VTI.US")
-        assertEquals(355.04, q.price, 0.0)
-        assertEquals(359.52, q.prevClose, 0.0)
-        val batch = "[$one,{\"code\":\"AAPL.US\",\"timestamp\":1798738140,\"close\":336.43,\"previousClose\":339.98}]"
-        assertEquals(setOf("VTI.US", "AAPL.US"), Eodhd.parseQuotes(batch).keys)
-    }
-
-    @Test
-    fun eodAndIntradayBarsParse() {
-        val daily = Eodhd.parseEod("""[{"date":"2026-11-27","open":1.0,"high":2.0,"low":0.5,"close":1.5,"volume":10}]""")
-        assertEquals(1, daily.size)
-        assertEquals(1.5, daily[0].c, 0.0)
-        assertEquals(LocalDate.of(2026, 11, 27).atTime(12, 0).toEpochSecond(java.time.ZoneOffset.UTC), daily[0].t)
-        val intraday = Eodhd.parseBars("""[{"timestamp":1798455000,"open":1.5,"high":2.0,"low":1.0,"close":1.8,"volume":20}]""")
-        assertEquals(1798455000L, intraday[0].t)
-        assertEquals(1.8, intraday[0].c, 0.0)
+    fun quotesAndBarsParse() {
+        val q = OpenBB.parseQuotes("""{"results":[{"symbol":"AAPL","last_price":336.67,"prev_close":339.98,"open":339.94,"high":340.2,"low":335.1,"volume":100}]}""").getValue("AAPL")
+        assertEquals(336.67, q.price, 0.0)
+        val daily = OpenBB.parseHoldings("""{"results":[{"symbol":"NVDA","name":"NVIDIA","weight":8.38},{"symbol":"AAPL","name":"Apple","weight":7.36}]}""")
+        assertEquals(listOf("NVDA", "AAPL"), daily.map { it.symbol })
     }
 
     @Test

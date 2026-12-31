@@ -45,8 +45,8 @@ object Store {
             val a = JSONArray(prefs.getString("watchlist", "[]"))
             List(a.length()) { a.getJSONObject(it).let { o ->
                 val s = o.getString("s")
-                // Old Alpaca-era symbols had no exchange suffix; EODHD uses TICKER.EXCHANGE.
-                Entry(if ('.' in s) s else "$s.US", o.getString("n"))
+                // Old EODHD symbols carried a .US suffix; OpenBB/Yahoo use plain US tickers.
+                Entry(if (s.endsWith(".US")) s.dropLast(3) else s, o.getString("n"))
             } }
         } catch (e: Exception) {
             emptyList()

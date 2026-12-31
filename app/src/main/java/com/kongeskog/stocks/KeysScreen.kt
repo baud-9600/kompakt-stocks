@@ -27,20 +27,11 @@ import com.mudita.mmd.components.divider.HorizontalDividerMMD
 import com.mudita.mmd.components.text.TextMMD
 import com.mudita.mmd.components.text_field.TextFieldMMD
 
-/** Settings: provider API key and the ETF picker. */
+/** Settings: choose an ETF to fill the watchlist. */
 @Composable
-fun SettingsScreen(onBack: () -> Unit, onKey: () -> Unit, onEtfs: () -> Unit) {
+fun SettingsScreen(onBack: () -> Unit, onEtfs: () -> Unit) {
     Column(Modifier.fillMaxSize()) {
         AppBar(stringResource(R.string.settings), onBack)
-        Row(
-            Modifier.fillMaxWidth().height(72.dp).clickable(onClick = onKey).padding(horizontal = 16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            TextMMD("EODHD", Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, maxLines = 1)
-            // Says only whether there are keys; they are never shown outside their own page.
-            TextMMD(if (Store.hasKeys) stringResource(R.string.set) else stringResource(R.string.not_set), style = MaterialTheme.typography.bodyLarge, maxLines = 1)
-        }
-        HorizontalDividerMMD(thickness = 1.dp)
         Row(
             Modifier.fillMaxWidth().height(72.dp).clickable(onClick = onEtfs).padding(horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -49,33 +40,5 @@ fun SettingsScreen(onBack: () -> Unit, onKey: () -> Unit, onEtfs: () -> Unit) {
             TextMMD(stringResource(R.string.etf_choose), style = MaterialTheme.typography.bodyLarge, maxLines = 1)
         }
         HorizontalDividerMMD(thickness = 1.dp)
-    }
-}
-
-/** Where the EODHD API key is typed or pasted. */
-@Composable
-fun KeysScreen(onBack: () -> Unit) {
-    var key by remember { mutableStateOf(Store.eodhdToken) }
-    val plain = KeyboardOptions(
-        capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false, keyboardType = KeyboardType.Password,
-    )
-    Column(Modifier.fillMaxSize()) {
-        AppBar("EODHD", onBack)
-        Column(Modifier.padding(16.dp)) {
-            TextMMD(stringResource(R.string.api_key), style = MaterialTheme.typography.bodyLarge)
-            TextFieldMMD(
-                value = key, onValueChange = { key = it }, modifier = Modifier.fillMaxWidth(),
-                textStyle = MaterialTheme.typography.bodyLarge, singleLine = true,
-                keyboardOptions = plain.copy(imeAction = ImeAction.Done),
-            )
-            Spacer(Modifier.height(24.dp))
-            OutlinedButtonMMD(
-                onClick = {
-                    Store.saveToken(key)
-                    onBack()
-                },
-                modifier = Modifier.fillMaxWidth().height(56.dp),
-            ) { TextMMD(stringResource(R.string.save), style = MaterialTheme.typography.bodyLarge) }
-        }
     }
 }

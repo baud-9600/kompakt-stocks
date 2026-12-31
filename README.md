@@ -21,15 +21,9 @@ Stocks is an independent project. It is not made by, affiliated with or endorsed
 
 - A watchlist of up to 50 stocks and ETFs, in your own order, each with its price, the day's change and a small chart.
 - A page per stock with a line chart over a day, a week, a month, three months, the year to date, a year or five years, and a table of the day's and the year's figures.
-- Search by symbol or name across global stocks and ETFs through EODHD.
-- Settings > ETFs searches ETFs through EODHD and fills the watchlist with up to 50 holdings from `ETF_Data::Holdings`. EODHD returns full holdings for some funds and only the top 10 or none for others.
+- Search by symbol or name through the self-hosted OpenBB Platform API at https://market.asdfghasdfgh.de (provider yfinance).
+- Settings > ETFs fills the watchlist with up to 50 top holdings from the OpenBB ETF holdings endpoint.
 - Offline first: the last prices and charts stay on the phone.
-
-## You need an EODHD API key
-
-Prices, symbol search and ETF holdings come from [EODHD](https://eodhd.com/). The released APK has no key in it, so create an EODHD account and API key, then in Stocks tap the gear, then **EODHD**, and enter the key.
-
-The key is kept in the app's private storage on the phone.
 
 ## Install
 

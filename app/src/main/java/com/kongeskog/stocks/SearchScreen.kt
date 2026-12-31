@@ -65,7 +65,7 @@ fun SearchScreen(state: SearchState, onBack: () -> Unit, onOpen: (Entry) -> Unit
         }
         delay(350)
         val found = try {
-            Eodhd.search(state.query)
+            OpenBB.search(state.query)
         } catch (e: Exception) {
             emptyList()
         }

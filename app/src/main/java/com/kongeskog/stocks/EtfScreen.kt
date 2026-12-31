@@ -59,7 +59,7 @@ fun EtfScreen(onBack: () -> Unit, onDone: () -> Unit) {
         }
         delay(350)
         val found = try {
-            Eodhd.search(query, etfsOnly = true)
+            OpenBB.search(query, etfsOnly = true)
         } catch (e: Exception) {
             emptyList()
         }
@@ -121,7 +121,7 @@ fun EtfScreen(onBack: () -> Unit, onDone: () -> Unit) {
                         applying = ch
                         scope.launch {
                             try {
-                                val entries = Eodhd.etfHoldings(ch.symbol)
+                                val entries = OpenBB.etfHoldings(ch.symbol)
                                 if (entries.isEmpty()) {
                                     problem = ui(R.string.etf_no_holdings, ch.symbol)
                                     applying = null
