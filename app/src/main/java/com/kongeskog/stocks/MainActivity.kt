@@ -18,6 +18,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Modifier
 import com.mudita.mmd.ThemeMMD
 
@@ -26,6 +27,7 @@ private sealed interface Sub {
     data object Search : Sub
     data object Settings : Sub
     data object Keys : Sub
+    data object Etfs : Sub
 }
 
 class MainActivity : ComponentActivity() {
@@ -72,8 +74,13 @@ private fun App() {
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         when (val top = stack.lastOrNull()) {
             is Sub.Detail -> key(top.entry.symbol) { DetailScreen(top.entry, ::pop) }
-            Sub.Settings -> SettingsScreen(::pop, onAlpaca = { stack.add(Sub.Keys) })
+            Sub.Settings -> SettingsScreen(::pop, onAlpaca = { stack.add(Sub.Keys) }, onEtfs = { stack.add(Sub.Etfs) })
             Sub.Keys -> KeysScreen(::pop)
+            Sub.Etfs -> EtfScreen(::pop) {
+                Store.loadEtf(appContext)
+                stack.clear()
+                scope.launch { watchlist.scrollToItem(0) }
+            }
             Sub.Search -> SearchScreen(search, ::pop) { stack.add(Sub.Detail(it)) }
             null -> WatchlistScreen(
                 scope,

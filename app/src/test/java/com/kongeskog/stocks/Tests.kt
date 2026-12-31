@@ -290,3 +290,42 @@ class SymbolsTest {
         assertEquals("950", compact(950.0))
     }
 }
+
+class HoldingsTest {
+    private val asset = """
+        # Amundi MSCI ACWI II (IE000B92KXM1)
+        # symbol	name	exchange	country	currency	weight	isin	tradable
+        AAPL	Apple Inc.	UW	United States	USD	0.0514	US0378331005	1
+        2330 TT	TAIWAN SEMICONDUCTOR MANUFACTURING	TT	Taiwan	TWD	0.0159	TW0002330008	0
+        MSFT	Microsoft Corporation	UW	United States	USD	0.0319	US5949181045	1
+        NVDA	NVIDIA Corporation	UW	United States	USD	0.0294	US67066G1040	1
+    """.trimIndent()
+
+    @Test
+    fun parsesHoldingsAndSkipsComments() {
+        val list = Holdings.parse(asset)
+        assertEquals(4, list.size)
+        assertEquals("AAPL", list[0].symbol)
+        assertEquals("Apple Inc.", list[0].name)
+        assertEquals(0.0514, list[0].weight, 0.0)
+        assertTrue(list[0].tradable)
+        assertEquals("2330 TT", list[1].symbol)
+        assertEquals("Taiwan", list[1].country)
+        assertFalse(list[1].tradable)
+    }
+
+    @Test
+    fun seedTakesTheLargestTradableHoldingsInOrder() {
+        val seed = Holdings.seed(Holdings.parse(asset), 2)
+        assertEquals(listOf(Entry("AAPL", "Apple Inc."), Entry("MSFT", "Microsoft Corporation")), seed)
+    }
+
+    @Test
+    fun mergeKeepsUsNamesAndAddsWorldwideSymbols() {
+        val base = listOf(Entry("AAPL", "Apple Inc."), Entry("AA", "Alcoa Corporation"))
+        val merged = Holdings.merge(base, Holdings.parse(asset))
+        assertEquals(listOf("AAPL", "AA", "2330 TT", "MSFT", "NVDA"), merged.map { it.symbol })
+        assertEquals("Apple Inc.", merged.first().name)
+        assertEquals("TAIWAN SEMICONDUCTOR MANUFACTURING", merged[2].name)
+    }
+}

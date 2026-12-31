@@ -66,4 +66,14 @@
     <string name="error_unavailable">The data provider is unavailable right now</string>
     <string name="error_refused">The data provider refused the request (%1$d)</string>
     <string name="error_unreadable">The data couldn\'t be read</string>
+    <string name="holding_country">Country</string>
+    <string name="holding_exchange">Exchange</string>
+    <string name="holding_currency">Currency</string>
+    <string name="holding_weight">ACWI weight</string>
+    <string name="holding_isin">ISIN</string>
+    <string name="holding_unlisted">Not listed on Alpaca, so there is no price data.</string>
+    <string name="etfs">ETFs</string>
+    <string name="etf_acwi">Amundi MSCI ACWI</string>
+    <string name="etf_acwi_detail">50 largest US-listed holdings</string>
+    <string name="etf_choose">Choose</string>
 </resources>

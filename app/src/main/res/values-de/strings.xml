@@ -66,4 +66,14 @@
     <string name="error_unavailable">Der Datenanbieter ist gerade nicht erreichbar</string>
     <string name="error_refused">Der Datenanbieter hat die Anfrage abgelehnt (%1$d)</string>
     <string name="error_unreadable">Die Daten konnten nicht gelesen werden</string>
+    <string name="holding_country">Land</string>
+    <string name="holding_exchange">Börse</string>
+    <string name="holding_currency">Währung</string>
+    <string name="holding_weight">ACWI-Gewichtung</string>
+    <string name="holding_isin">ISIN</string>
+    <string name="holding_unlisted">Nicht an Alpaca gelistet, daher keine Kursdaten.</string>
+    <string name="etfs">ETFs</string>
+    <string name="etf_acwi">Amundi MSCI ACWI</string>
+    <string name="etf_acwi_detail">Die 50 größten US-gelisteten Titel</string>
+    <string name="etf_choose">Wählen</string>
 </resources>

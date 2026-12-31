@@ -22,8 +22,8 @@ android {
         applicationId = "com.kongeskog.stocks"
         minSdk = 31
         targetSdk = 31 // the Kompakt runs Android 12
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.1.0"
         buildConfigField("String", "ALPACA_KEY", "\"${key("alpaca.key")}\"")
         buildConfigField("String", "ALPACA_SECRET", "\"${key("alpaca.secret")}\"")
         buildConfigField("String", "FINNHUB_KEY", "\"${key("finnhub.key")}\"")

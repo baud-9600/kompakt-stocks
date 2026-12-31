@@ -29,7 +29,7 @@ import com.mudita.mmd.components.text_field.TextFieldMMD
 
 /** Settings: one row per thing to set up. Only the Alpaca keys so far. */
 @Composable
-fun SettingsScreen(onBack: () -> Unit, onAlpaca: () -> Unit) {
+fun SettingsScreen(onBack: () -> Unit, onAlpaca: () -> Unit, onEtfs: () -> Unit) {
     Column(Modifier.fillMaxSize()) {
         AppBar(stringResource(R.string.settings), onBack)
         Row(
@@ -39,6 +39,14 @@ fun SettingsScreen(onBack: () -> Unit, onAlpaca: () -> Unit) {
             TextMMD("Alpaca", Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, maxLines = 1)
             // Says only whether there are keys; they are never shown outside their own page.
             TextMMD(if (Store.hasKeys) stringResource(R.string.set) else stringResource(R.string.not_set), style = MaterialTheme.typography.bodyLarge, maxLines = 1)
+        }
+        HorizontalDividerMMD(thickness = 1.dp)
+        Row(
+            Modifier.fillMaxWidth().height(72.dp).clickable(onClick = onEtfs).padding(horizontal = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            TextMMD(stringResource(R.string.etfs), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, maxLines = 1)
+            TextMMD(stringResource(R.string.etf_choose), style = MaterialTheme.typography.bodyLarge, maxLines = 1)
         }
         HorizontalDividerMMD(thickness = 1.dp)
     }
