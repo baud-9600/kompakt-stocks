@@ -29,9 +29,17 @@ import com.mudita.mmd.components.text_field.TextFieldMMD
 
 /** Settings: choose an ETF to fill the watchlist. */
 @Composable
-fun SettingsScreen(onBack: () -> Unit, onEtfs: () -> Unit) {
+fun SettingsScreen(onBack: () -> Unit, onEtfs: () -> Unit, onServer: () -> Unit) {
     Column(Modifier.fillMaxSize()) {
         AppBar(stringResource(R.string.settings), onBack)
+        Row(
+            Modifier.fillMaxWidth().height(72.dp).clickable(onClick = onServer).padding(horizontal = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            TextMMD(stringResource(R.string.openbb_server), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, maxLines = 1)
+            TextMMD(if (Store.openbbUrl.isBlank()) stringResource(R.string.not_set) else Store.openbbUrl, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+        }
+        HorizontalDividerMMD(thickness = 1.dp)
         Row(
             Modifier.fillMaxWidth().height(72.dp).clickable(onClick = onEtfs).padding(horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -40,5 +48,30 @@ fun SettingsScreen(onBack: () -> Unit, onEtfs: () -> Unit) {
             TextMMD(stringResource(R.string.etf_choose), style = MaterialTheme.typography.bodyLarge, maxLines = 1)
         }
         HorizontalDividerMMD(thickness = 1.dp)
+    }
+}
+
+/** Editable base URL of the OpenBB Platform API. */
+@Composable
+fun ServerScreen(onBack: () -> Unit) {
+    var url by remember { mutableStateOf(Store.openbbUrl) }
+    val plain = KeyboardOptions(
+        capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false, keyboardType = KeyboardType.Uri,
+    )
+    Column(Modifier.fillMaxSize()) {
+        AppBar(stringResource(R.string.openbb_server), onBack)
+        Column(Modifier.padding(16.dp)) {
+            TextMMD(stringResource(R.string.openbb_server_url), style = MaterialTheme.typography.bodyLarge)
+            TextFieldMMD(
+                value = url, onValueChange = { url = it }, modifier = Modifier.fillMaxWidth(),
+                textStyle = MaterialTheme.typography.bodyLarge, singleLine = true,
+                keyboardOptions = plain.copy(imeAction = ImeAction.Done),
+            )
+            Spacer(Modifier.height(24.dp))
+            OutlinedButtonMMD(
+                onClick = { Store.saveOpenbbUrl(url); onBack() },
+                modifier = Modifier.fillMaxWidth().height(56.dp),
+            ) { TextMMD(stringResource(R.string.save), style = MaterialTheme.typography.bodyLarge) }
+        }
     }
 }

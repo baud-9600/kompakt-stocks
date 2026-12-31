@@ -74,4 +74,6 @@
     <string name="etf_no_holdings">Keine US-gelisteten Bestände für %1$s gefunden</string>
     <string name="etf_offline">ETF-Daten offline nicht verfügbar</string>
     <string name="etf_choose_other">Anderen ETF wählen</string>
+    <string name="openbb_server">OpenBB-Server</string>
+    <string name="openbb_server_url">OpenBB-Server-URL</string>
 </resources>

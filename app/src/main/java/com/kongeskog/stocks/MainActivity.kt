@@ -27,6 +27,7 @@ private sealed interface Sub {
     data object Search : Sub
     data object Settings : Sub
     data object Etfs : Sub
+    data object Server : Sub
 }
 
 class MainActivity : ComponentActivity() {
@@ -73,7 +74,8 @@ private fun App() {
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         when (val top = stack.lastOrNull()) {
             is Sub.Detail -> key(top.entry.symbol) { DetailScreen(top.entry, ::pop) }
-            Sub.Settings -> SettingsScreen(::pop, onEtfs = { stack.add(Sub.Etfs) })
+            Sub.Settings -> SettingsScreen(::pop, onEtfs = { stack.add(Sub.Etfs) }, onServer = { stack.add(Sub.Server) })
+            Sub.Server -> ServerScreen(::pop)
             Sub.Etfs -> EtfScreen(::pop) {
                 stack.clear()
                 scope.launch { watchlist.scrollToItem(0) }

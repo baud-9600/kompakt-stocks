@@ -21,7 +21,7 @@ Stocks is an independent project. It is not made by, affiliated with or endorsed
 
 - A watchlist of up to 50 stocks and ETFs, in your own order, each with its price, the day's change and a small chart.
 - A page per stock with a line chart over a day, a week, a month, three months, the year to date, a year or five years, and a table of the day's and the year's figures.
-- Search by symbol or name through the self-hosted OpenBB Platform API at https://market.asdfghasdfgh.de (provider yfinance).
+- Search by symbol or name through an OpenBB Platform API server entered under Settings > OpenBB server (provider yfinance). The server URL is empty by default.
 - Settings > ETFs fills the watchlist with up to 50 top holdings from the OpenBB ETF holdings endpoint.
 - Offline first: the last prices and charts stay on the phone.
 

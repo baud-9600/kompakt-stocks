@@ -13,8 +13,19 @@ object Store {
     const val MAX = 50
     private lateinit var prefs: SharedPreferences
 
+    const val DEFAULT_OPENBB = ""
+
     var watchlist by mutableStateOf(listOf<Entry>())
         private set
+
+    /** Base URL of the OpenBB Platform API, editable in Settings. */
+    var openbbUrl by mutableStateOf(DEFAULT_OPENBB)
+        private set
+
+    fun saveOpenbbUrl(value: String) {
+        openbbUrl = value.trim().trimEnd('/').ifEmpty { DEFAULT_OPENBB }
+        prefs.edit().putString("openbb_url", openbbUrl).apply()
+    }
 
     /** The chart range last chosen, kept across stocks and launches. */
     var range by mutableStateOf(Range.DAY)
@@ -40,6 +51,7 @@ object Store {
     fun init(c: Context) {
         prefs = c.getSharedPreferences("stocks", Context.MODE_PRIVATE)
         eodhdToken = prefs.getString("eodhd_token", "").orEmpty()
+        openbbUrl = prefs.getString("openbb_url", DEFAULT_OPENBB)?.trim()?.trimEnd('/')?.ifEmpty { DEFAULT_OPENBB } ?: DEFAULT_OPENBB
         range = Range.entries.firstOrNull { it.name == prefs.getString("range", null) } ?: Range.DAY
         watchlist = try {
             val a = JSONArray(prefs.getString("watchlist", "[]"))

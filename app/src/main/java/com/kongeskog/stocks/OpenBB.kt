@@ -14,14 +14,14 @@ fun JSONObject.num(name: String): Double? = if (isNull(name)) null else optDoubl
 
 /** Market data through the self-hosted OpenBB Platform API. */
 object OpenBB {
-    const val BASE = "https://market.asdfghasdfgh.de"
+    private val base get() = Store.openbbUrl.trimEnd('/').ifEmpty { Store.DEFAULT_OPENBB }
     private const val PROVIDER = "yfinance"
 
     suspend fun search(query: String, etfsOnly: Boolean = false, limit: Int = 40): List<Entry> =
         withContext(Dispatchers.IO) {
             val q = query.trim()
-            if (q.isEmpty()) return@withContext emptyList()
-            val body = Http.get("$BASE/api/v1/equity/search?query=${enc(q)}&provider=$PROVIDER&limit=$limit")
+            if (q.isEmpty() || base.isEmpty()) return@withContext emptyList()
+            val body = Http.get("${base}/api/v1/equity/search?query=${enc(q)}&provider=$PROVIDER&limit=$limit")
             parseSearch(body, etfsOnly)
         }
 
@@ -41,9 +41,10 @@ object OpenBB {
     suspend fun quotes(symbols: List<String>, inSession: Boolean): Map<String, Quote> =
         withContext(Dispatchers.IO) {
             val out = HashMap<String, Quote>()
+            if (base.isEmpty()) return@withContext out
             for (sym in symbols) {
                 try {
-                    val body = Http.get("$BASE/api/v1/equity/price/quote?symbol=${enc(sym)}&provider=$PROVIDER")
+                    val body = Http.get("${base}/api/v1/equity/price/quote?symbol=${enc(sym)}&provider=$PROVIDER")
                     parseQuotes(body).forEach { (s, q) -> out[s] = q }
                 } catch (e: Exception) { }
             }
@@ -70,6 +71,7 @@ object OpenBB {
     suspend fun bars(symbols: List<String>, series: Series, start: Long): Map<String, List<Bar>> =
         withContext(Dispatchers.IO) {
             val out = HashMap<String, List<Bar>>()
+            if (base.isEmpty()) return@withContext out
             val interval = when (series) {
                 Series.INTRADAY -> "5m"
                 Series.DAILY -> "1d"
@@ -78,7 +80,7 @@ object OpenBB {
             val from = LocalDate.ofEpochDay(start / 86400).toString()
             for (sym in symbols) {
                 try {
-                    val body = Http.get("$BASE/api/v1/equity/price/historical?symbol=${enc(sym)}&provider=$PROVIDER&interval=$interval&start_date=$from")
+                    val body = Http.get("${base}/api/v1/equity/price/historical?symbol=${enc(sym)}&provider=$PROVIDER&interval=$interval&start_date=$from")
                     out[sym] = if (series == Series.INTRADAY) parseIntraday(body) else parseDaily(body)
                 } catch (e: Exception) {
                     out[sym] = emptyList()
@@ -118,7 +120,8 @@ object OpenBB {
     }
 
     suspend fun etfHoldings(symbol: String): List<Entry> = withContext(Dispatchers.IO) {
-        val body = Http.get("$BASE/api/v1/etf/holdings?symbol=${enc(symbol)}&provider=fmp")
+        if (base.isEmpty()) return@withContext emptyList()
+        val body = Http.get("${base}/api/v1/etf/holdings?symbol=${enc(symbol)}&provider=fmp")
         parseHoldings(body)
     }
 
