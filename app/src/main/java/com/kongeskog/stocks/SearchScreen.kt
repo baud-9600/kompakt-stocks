@@ -28,7 +28,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -39,9 +38,7 @@ import com.mudita.mmd.components.divider.HorizontalDividerMMD
 import com.mudita.mmd.components.search_bar.SearchBarDefaultsMMD
 import com.mudita.mmd.components.search_bar.SearchBarMMD
 import com.mudita.mmd.components.text.TextMMD
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.withContext
 
 /** Holds the query and results, so they survive opening a result and coming back. */
 class SearchState {
@@ -54,24 +51,24 @@ class SearchState {
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun SearchScreen(state: SearchState, onBack: () -> Unit, onOpen: (Entry) -> Unit) {
-    val context = LocalContext.current
     val focus = LocalFocusManager.current
     val requester = remember { FocusRequester() }
     LaunchedEffect(Unit) {
         if (state.query.isEmpty()) requester.requestFocus()
-        Symbols.refreshIfOld(context)
     }
-    // Filter once typing pauses, so the list redraws per word rather than per letter.
+    // Query EODHD once typing pauses, so the list redraws per word rather than per letter.
     LaunchedEffect(state.query) {
         if (state.query.isBlank()) {
             state.results = emptyList()
             state.searched = false
             return@LaunchedEffect
         }
-        delay(250)
-        val all = Symbols.all(context)
-        val found = withContext(Dispatchers.Default) { Symbols.search(all, state.query) }
-        // New results start at the top; coming back from a stock keeps the place.
+        delay(350)
+        val found = try {
+            Eodhd.search(state.query)
+        } catch (e: Exception) {
+            emptyList()
+        }
         if (found != state.results) {
             state.results = found
             state.list.scrollToItem(0)

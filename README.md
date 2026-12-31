@@ -5,7 +5,7 @@
 
 A stock watchlist with line charts for the [Mudita Kompakt](https://mudita.com/), designed for its E Ink screen: black on white, no animation, and it keeps what it has loaded for reading offline.
 
-Stocks is an independent project. It is not made by, affiliated with or endorsed by Alpaca or Mudita. Prices are delayed by 15 minutes and are for information only, not for trading decisions.
+Stocks is an independent project. It is not made by, affiliated with or endorsed by EODHD or Mudita. Data may be delayed and is for information only, not for trading decisions.
 
 <p>
   <img src="docs/screenshots/watchlist.png" width="240" alt="Watchlist">
@@ -19,20 +19,17 @@ Stocks is an independent project. It is not made by, affiliated with or endorsed
 
 ## What it does
 
-- A watchlist of up to 50 US stocks and ETFs, in your own order, each with its price, the day's change and a small chart.
+- A watchlist of up to 50 stocks and ETFs, in your own order, each with its price, the day's change and a small chart.
 - A page per stock with a line chart over a day, a week, a month, three months, the year to date, a year or five years, and a table of the day's and the year's figures.
-- Search by symbol or name across US-listed stocks and ETFs.
-- Settings > ETFs searches US ETFs via [TickerInside](https://tickerinside.com/api/) (CC BY 4.0) and ETFs listed outside the US via [justETF](https://www.justetf.com/). Choosing an ETF fills the watchlist with its top 10 US-listed holdings; TickerInside supplies US funds and justETF supplies non-US funds, with holdings mapped through [OpenFIGI](https://www.openfigi.com/). The watchlist starts empty until you add stocks or choose an ETF.
+- Search by symbol or name across global stocks and ETFs through EODHD.
+- Settings > ETFs searches ETFs through EODHD and fills the watchlist with up to 50 holdings from `ETF_Data::Holdings`. EODHD returns full holdings for some funds and only the top 10 or none for others.
 - Offline first: the last prices and charts stay on the phone.
 
-## You need an Alpaca key
+## You need an EODHD API key
 
-Prices come from [Alpaca](https://alpaca.markets/). The released APK has no keys in it, so:
+Prices, symbol search and ETF holdings come from [EODHD](https://eodhd.com/). The released APK has no key in it, so create an EODHD account and API key, then in Stocks tap the gear, then **EODHD**, and enter the key.
 
-1. Make a free Alpaca account and create **paper trading** API keys. Stocks only reads market data, so paper keys are all it needs; don't use live trading keys.
-2. In Stocks, tap the gear, then **Alpaca**, and enter the key and the secret.
-
-The keys are kept in the app's private storage on the phone.
+The key is kept in the app's private storage on the phone.
 
 ## Install
 
@@ -50,16 +47,14 @@ gradle assembleRelease
 
 Needs JDK 17 and Android SDK 35 with build-tools 34. Without a `keystore.properties` (see `keystore.properties.example`), builds are signed with the debug key. Unit tests: `gradle testReleaseUnitTest`.
 
-To build keys in, so the app works without the setting, put them in `local.properties`, which is not tracked:
+To build a key in, so the app works without the setting, put it in `local.properties`, which is not tracked:
 
 ```
-alpaca.key=...
-alpaca.secret=...
-finnhub.key=...
+eodhd.token=...
 ```
 
-The optional [Finnhub](https://finnhub.io/) key adds company fundamentals; there is no setting for it yet. **Don't share an APK built that way**: it contains your keys. `gradle assembleRelease -PnoKey` leaves them out even when they are set.
+**Don't share an APK built that way**: it contains your key. `gradle assembleRelease -PnoKey` leaves it out even when it is set.
 
 ## Licence
 
-[MIT License](LICENSE). Built with Mudita's [Mindful Design](https://github.com/mudita/MMD) library (Apache-2.0). ETF catalog and holdings data by [TickerInside](https://tickerinside.com/api/) under CC BY 4.0; European ETF data from justETF; ISIN mapping from OpenFIGI.
+[MIT License](LICENSE). Built with Mudita's [Mindful Design](https://github.com/mudita/MMD) library (Apache-2.0). Market data from [EODHD](https://eodhd.com/).

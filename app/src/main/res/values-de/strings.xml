@@ -33,7 +33,7 @@
     <string name="stat_div_yield">Dividendenrendite</string>
     <string name="stat_industry">Branche</string>
     <string name="key">Schlüssel</string>
-    <string name="secret">Geheimnis</string>
+    <string name="api_key">API-Schlüssel</string>
     <string name="save">Speichern</string>
     <string name="set">Gesetzt</string>
     <string name="not_set">Nicht gesetzt</string>
@@ -73,7 +73,5 @@
     <string name="etf_holdings_loading">Lade Bestände für %1$s</string>
     <string name="etf_no_holdings">Keine US-gelisteten Bestände für %1$s gefunden</string>
     <string name="etf_offline">ETF-Daten offline nicht verfügbar</string>
-    <string name="etf_credit">ETF-Daten: TickerInside.com (CC BY 4.0) · justETF</string>
-    <string name="etf_catalog_offline">US-ETF-Liste offline nicht verfügbar; justETF-Suche funktioniert weiter.</string>
     <string name="etf_choose_other">Anderen ETF wählen</string>
 </resources>

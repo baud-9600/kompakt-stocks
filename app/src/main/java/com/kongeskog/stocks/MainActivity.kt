@@ -74,7 +74,7 @@ private fun App() {
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         when (val top = stack.lastOrNull()) {
             is Sub.Detail -> key(top.entry.symbol) { DetailScreen(top.entry, ::pop) }
-            Sub.Settings -> SettingsScreen(::pop, onAlpaca = { stack.add(Sub.Keys) }, onEtfs = { stack.add(Sub.Etfs) })
+            Sub.Settings -> SettingsScreen(::pop, onKey = { stack.add(Sub.Keys) }, onEtfs = { stack.add(Sub.Etfs) })
             Sub.Keys -> KeysScreen(::pop)
             Sub.Etfs -> EtfScreen(::pop) {
                 stack.clear()

@@ -24,7 +24,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -35,44 +34,38 @@ import com.mudita.mmd.components.divider.HorizontalDividerMMD
 import com.mudita.mmd.components.search_bar.SearchBarDefaultsMMD
 import com.mudita.mmd.components.search_bar.SearchBarMMD
 import com.mudita.mmd.components.text.TextMMD
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import java.io.IOException
 
-/** Search all ETFs and fill the watchlist with the chosen fund's largest US-listed holdings. */
+/** Search ETFs through EODHD and fill the watchlist with the chosen fund's holdings. */
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun EtfScreen(onBack: () -> Unit, onDone: () -> Unit) {
-    val context = LocalContext.current
     val focus = LocalFocusManager.current
     val scope = rememberCoroutineScope()
     val list = remember { LazyListState() }
     var query by remember { mutableStateOf("") }
-    var choices by remember { mutableStateOf<List<Etfs.Choice>>(emptyList()) }
-    var results by remember { mutableStateOf<List<Etfs.Choice>>(emptyList()) }
-    var full by remember { mutableStateOf(true) }
-    var loading by remember { mutableStateOf(true) }
-    var applying by remember { mutableStateOf<Etfs.Choice?>(null) }
+    var results by remember { mutableStateOf<List<Entry>>(emptyList()) }
+    var searched by remember { mutableStateOf(false) }
+    var applying by remember { mutableStateOf<Entry?>(null) }
     var problem by remember { mutableStateOf<String?>(null) }
 
-    LaunchedEffect(Unit) {
-        val cat = Etfs.catalog(context)
-        choices = cat.choices
-        full = cat.full
-        results = cat.choices
-        loading = false
-    }
-    LaunchedEffect(query, choices) {
-        if (query.isNotEmpty()) delay(350)
-        val local = withContext(Dispatchers.Default) { Etfs.search(choices, query) }
-        val global = if (query.trim().length >= 2) Etfs.searchJustEtf(query) else emptyList()
-        val found = local + global.filter { g -> local.none { it.source == Etfs.Source.GLOBAL && it.id == g.id } }
-        if (found != results) {
-            results = found
-            list.scrollToItem(0)
+    LaunchedEffect(query) {
+        if (query.isBlank()) {
+            results = emptyList()
+            searched = false
+            return@LaunchedEffect
         }
+        delay(350)
+        val found = try {
+            Eodhd.search(query, etfsOnly = true)
+        } catch (e: Exception) {
+            emptyList()
+        }
+        results = found
+        searched = true
+        list.scrollToItem(0)
     }
 
     Column(Modifier.fillMaxSize()) {
@@ -102,7 +95,7 @@ fun EtfScreen(onBack: () -> Unit, onDone: () -> Unit) {
         HorizontalDividerMMD(thickness = 1.dp)
         val pending = applying
         if (pending != null) {
-            Note(stringResource(R.string.etf_holdings_loading, pending.ticker))
+            Note(stringResource(R.string.etf_holdings_loading, pending.symbol))
             return@Column
         }
         val err = problem
@@ -110,23 +103,16 @@ fun EtfScreen(onBack: () -> Unit, onDone: () -> Unit) {
             Note(err, action = stringResource(R.string.etf_choose_other)) { problem = null }
             return@Column
         }
-        if (loading) {
-            Note(stringResource(R.string.etfs_loading))
-            return@Column
-        }
-        if (!full) {
-            TextMMD(
-                stringResource(R.string.etf_catalog_offline),
-                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
-                style = MaterialTheme.typography.bodySmall, maxLines = 2,
-            )
-        }
-        if (results.isEmpty()) {
+        if (searched && results.isEmpty()) {
             Note(stringResource(R.string.no_matches))
             return@Column
         }
+        if (results.isEmpty()) {
+            Note(stringResource(R.string.etf_search_placeholder))
+            return@Column
+        }
         ScrollList(Modifier.weight(1f), list) {
-            items(results, key = { it.ticker }) { ch ->
+            items(results, key = { it.symbol }) { ch ->
                 Row(
                     Modifier.fillMaxWidth().height(64.dp).clickable {
                         if (applying != null) return@clickable
@@ -135,12 +121,9 @@ fun EtfScreen(onBack: () -> Unit, onDone: () -> Unit) {
                         applying = ch
                         scope.launch {
                             try {
-                                val entries = when (ch.source) {
-                                    Etfs.Source.US -> Etfs.topHoldings(context, ch.ticker)
-                                    Etfs.Source.GLOBAL -> Etfs.globalHoldings(context, ch.id)
-                                }
+                                val entries = Eodhd.etfHoldings(ch.symbol)
                                 if (entries.isEmpty()) {
-                                    problem = ui(R.string.etf_no_holdings, ch.ticker)
+                                    problem = ui(R.string.etf_no_holdings, ch.symbol)
                                     applying = null
                                 } else {
                                     Store.replaceWith(entries)
@@ -162,20 +145,12 @@ fun EtfScreen(onBack: () -> Unit, onDone: () -> Unit) {
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(Modifier.weight(1f)) {
-                        TextMMD(ch.ticker, fontSize = 20.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-                        TextMMD(
-                            if (ch.source == Etfs.Source.GLOBAL) "${ch.name} · ${ch.market}" else ch.name,
-                            style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                        )
+                        TextMMD(ch.symbol, fontSize = 20.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                        TextMMD(ch.name, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
                 HorizontalDividerMMD(thickness = 1.dp)
             }
         }
-        TextMMD(
-            stringResource(R.string.etf_credit),
-            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
-            style = MaterialTheme.typography.bodySmall, maxLines = 1,
-        )
     }
 }

@@ -191,65 +191,47 @@ class ChartTest {
     }
 }
 
-class ParseTest {
+class EodhdTest {
     @Test
-    fun snapshotUsesTheOfficialCloseOutsideASession() {
-        val body = """{"AAPL":{"latestTrade":{"t":"2026-11-27T21:59:58.1Z","p":231.4},
-            "dailyBar":{"t":"2026-11-27T05:00:00Z","o":229.0,"h":232.5,"l":228.1,"c":230.9,"v":41000000},
-            "prevDailyBar":{"t":"2026-11-25T05:00:00Z","o":226.0,"h":229.0,"l":225.0,"c":228.2,"v":38000000}},
-            "ZZZZ":{"latestTrade":null,"dailyBar":null}}"""
-        val closed = Alpaca.parseSnapshots(body, inSession = false)
-        assertEquals(setOf("AAPL"), closed.keys)
-        assertEquals(Quote(230.9, 228.2, 229.0, 232.5, 228.1, 41000000, day(11, 27)), closed["AAPL"])
-        assertEquals(231.4, Alpaca.parseSnapshots(body, inSession = true).getValue("AAPL").price, 0.0)
-    }
-
-    @Test
-    fun barsAccumulateAcrossPages() {
-        val into = HashMap<String, MutableList<Bar>>()
-        val token = Alpaca.parseBars(
-            """{"bars":{"AAPL":[{"t":"2026-11-27T14:30:00Z","o":1.0,"h":2.0,"l":0.5,"c":1.5,"v":10,"n":3,"vw":1.2}]},"next_page_token":"abc"}""", into,
+    fun searchBuildsExchangeQualifiedSymbolsAndFiltersEtfs() {
+        val body = """[{"Code":"VOO","Exchange":"US","Name":"Vanguard S&P 500 ETF","Type":"ETF"},
+            {"Code":"AAPL","Exchange":"US","Name":"Apple Inc.","Type":"Common Stock"},
+            {"Code":"MWAC","Exchange":"XETRA","Name":"Amundi MSCI ACWI II","Type":"ETF"}]"""
+        assertEquals(
+            listOf(Entry("VOO.US", "Vanguard S&P 500 ETF"), Entry("MWAC.XETRA", "Amundi MSCI ACWI II")),
+            Eodhd.parseSearch(body, etfsOnly = true),
         )
-        assertEquals("abc", token)
-        assertNull(Alpaca.parseBars("""{"bars":{"AAPL":[{"t":"2026-11-27T14:35:00Z","o":1.5,"h":2.0,"l":1.0,"c":1.8,"v":20}]},"next_page_token":null}""", into))
-        assertEquals(2, into.getValue("AAPL").size)
-        assertEquals(et(11, 27, 9, 30), into.getValue("AAPL")[0].t)
-        assertNull(Alpaca.parseBars("""{"bars":{},"next_page_token":null}""", into))
+        assertEquals(3, Eodhd.parseSearch(body).size)
     }
 
     @Test
-    fun calendarKeepsEarlyCloses() {
-        val s = Alpaca.parseCalendar("""[{"date":"2026-11-27","open":"09:30","close":"13:00","session_open":"0400","session_close":"2000"}]""")
-        assertEquals(listOf(sessions[1]), s)
+    fun holdingsAreSortedByWeightAndCappedAtFifty() {
+        val items = (1..60).joinToString(",") { "\"H$it.US\":{\"Code\":\"H$it\",\"Exchange\":\"US\",\"Name\":\"Stock $it\",\"Assets_%\":${it}}" }
+        val parsed = Eodhd.parseHoldings("{$items}")
+        assertEquals(50, parsed.size)
+        assertEquals(Entry("H60.US", "Stock 60"), parsed.first())
+        assertEquals(Entry("H11.US", "Stock 11"), parsed.last())
     }
 
     @Test
-    fun assetsDropWhatCannotBeCharted() {
-        val list = Alpaca.parseAssets(
-            """[{"symbol":"MSFT","name":"Microsoft Corporation Common Stock","exchange":"NASDAQ","status":"active","tradable":true},
-                {"symbol":"OTCX","name":"Some Pink Sheet","exchange":"OTC","status":"active","tradable":true},
-                {"symbol":"HALT","name":"Halted Inc","exchange":"NYSE","status":"active","tradable":false},
-                {"symbol":"BRK.B","name":"Berkshire Hathaway Inc. Class B Common Stock","exchange":"NYSE","status":"active","tradable":true}]"""
-        )
-        assertEquals(listOf(Entry("BRK.B", "Berkshire Hathaway Inc."), Entry("MSFT", "Microsoft Corporation")), list)
+    fun quotesParseSingleAndBatch() {
+        val one = """{"code":"VTI.US","timestamp":1798738140,"open":358.87,"high":359.35,"low":354.72,"close":355.04,"volume":2499171,"previousClose":359.52}"""
+        val q = Eodhd.parseQuotes(one).getValue("VTI.US")
+        assertEquals(355.04, q.price, 0.0)
+        assertEquals(359.52, q.prevClose, 0.0)
+        val batch = "[$one,{\"code\":\"AAPL.US\",\"timestamp\":1798738140,\"close\":336.43,\"previousClose\":339.98}]"
+        assertEquals(setOf("VTI.US", "AAPL.US"), Eodhd.parseQuotes(batch).keys)
     }
 
     @Test
-    fun fundamentalsFollowThePrice() {
-        val f = Finnhub.parse(
-            """{"finnhubIndustry":"Technology","marketCapitalization":3400000,"shareOutstanding":15000,"name":"Apple Inc"}""",
-            """{"metric":{"epsTTM":6.5,"peTTM":35.0,"dividendPerShareTTM":1.0,"52WeekHigh":260.1},"symbol":"AAPL"}""",
-        )
-        assertEquals(15e9, f.shares!!, 0.0)
-        assertEquals(15e9 * 200, f.marketCap(200.0)!!, 0.0)
-        assertEquals(200 / 6.5, f.pe(200.0)!!, 1e-9)
-        assertEquals(0.5, f.yieldPercent(200.0)!!, 1e-9)
-        assertEquals("Technology", f.industry)
-    }
-
-    @Test
-    fun fundsHaveNoFundamentals() {
-        assertTrue(Finnhub.parse("{}", """{"metric":{},"symbol":"SPY"}""").empty)
+    fun eodAndIntradayBarsParse() {
+        val daily = Eodhd.parseEod("""[{"date":"2026-11-27","open":1.0,"high":2.0,"low":0.5,"close":1.5,"volume":10}]""")
+        assertEquals(1, daily.size)
+        assertEquals(1.5, daily[0].c, 0.0)
+        assertEquals(LocalDate.of(2026, 11, 27).atTime(12, 0).toEpochSecond(java.time.ZoneOffset.UTC), daily[0].t)
+        val intraday = Eodhd.parseBars("""[{"timestamp":1798455000,"open":1.5,"high":2.0,"low":1.0,"close":1.8,"volume":20}]""")
+        assertEquals(1798455000L, intraday[0].t)
+        assertEquals(1.8, intraday[0].c, 0.0)
     }
 
     @Test
@@ -288,80 +270,5 @@ class SymbolsTest {
         assertEquals("2.95T", compact(2.95e12))
         assertEquals("41.0M", compact(41e6))
         assertEquals("950", compact(950.0))
-    }
-}
-
-class EtfsTest {
-    @Test
-    fun catalogMergesListsAndRemovesDuplicates() {
-        val json = """
-            {"funds":[{"t":"VOO","n":"Vanguard S&P 500 ETF"}],
-             "sec_funds":[{"t":"ACWI","n":"iShares MSCI ACWI ETF"},{"t":"VOO","n":"Duplicate"}],
-             "derivative_funds":[{"t":"SOXL","n":"Direxion Daily Semiconductor Bull 3X Shares"}]}
-        """.trimIndent()
-        assertEquals(
-            listOf(Entry("ACWI", "iShares MSCI ACWI ETF"), Entry("SOXL", "Direxion Daily Semiconductor Bull 3X Shares"), Entry("VOO", "Vanguard S&P 500 ETF")),
-            Etfs.parseCatalog(json),
-        )
-    }
-
-    @Test
-    fun justEtfSearchParsesRows() {
-        val json = """{"data":[{"isin":"IE000B92KXM1","name":"Amundi MSCI ACWI II UCITS ETF Acc","ticker":"MWAC"}]}"""
-        val list = Etfs.parseJustEtf(json)
-        assertEquals(1, list.size)
-        assertEquals("MWAC", list[0].ticker)
-        assertEquals("IE000B92KXM1", list[0].id)
-        assertEquals(Etfs.Source.GLOBAL, list[0].source)
-    }
-
-    @Test
-    fun justEtfTopHoldingsAreParsedInOrder() {
-        val html = """
-            <tr data-testid="etf-holdings_top-holdings_row"><a href="/en/stock-profiles/US0378331005">Apple</a>
-            <span data-testid="tl_etf-holdings_top-holdings_value_percentage">5.33%</span></tr>
-            <tr data-testid="etf-holdings_top-holdings_row"><a href="/en/stock-profiles/US67066G1040">NVIDIA</a>
-            <span data-testid="tl_etf-holdings_top-holdings_value_percentage">3.60%</span></tr>
-        """.trimIndent()
-        val top = Etfs.parseJustEtfTopHoldings(html)
-        assertEquals(listOf("US0378331005", "US67066G1040"), top.map { it.isin })
-        assertEquals(5.33, top[0].weight, 0.0)
-    }
-
-    @Test
-    fun holdingsAreFilteredToUsListedAndSortedByWeight() {
-        val names = mapOf("AAPL" to "Apple Inc.", "MSFT" to "Microsoft Corporation", "NVDA" to "NVIDIA Corporation")
-        val json = """{"holdings":{"NVDA":8.38,"AAPL":7.36,"2330.TW":4.09,"MSFT":5.77,"UNKNOWN":1.0}}"""
-        assertEquals(
-            listOf(Entry("NVDA", "NVIDIA Corporation"), Entry("AAPL", "Apple Inc."), Entry("MSFT", "Microsoft Corporation")),
-            Etfs.parseHoldings(json, names),
-        )
-        assertEquals(2, Etfs.parseHoldings(json, names, limit = 2).size)
-        val many = (1..12).joinToString(",") { "\"S$it\":${it}" }
-        val manyNames = (1..12).associate { "S$it" to "Stock $it" }
-        assertEquals(10, Etfs.parseHoldings("""{"holdings":{$many}}""", manyNames).size)
-    }
-
-    @Test
-    fun openFigiMapsIsinsToUsSymbols() {
-        val names = mapOf("AAPL" to "Apple Inc.", "MSFT" to "Microsoft Corporation")
-        val json = """[{"data":[{"ticker":"AAPL","exchCode":"US"}]},{"data":[{"ticker":"005930","exchCode":"KS"},{"ticker":"MSFT","exchCode":"US"}]}]"""
-        assertEquals(
-            listOf(Entry("AAPL", "Apple Inc."), Entry("MSFT", "Microsoft Corporation")),
-            Etfs.mapOpenFigi(listOf("US0378331005", "US5949181045"), json, names),
-        )
-    }
-
-    @Test
-    fun searchRanksTickerThenNameAndReturnsAllWhenBlank() {
-        val list = listOf(
-            Etfs.Choice("VOO", "Vanguard S&P 500 ETF", "VOO", Etfs.Source.US, "US"),
-            Etfs.Choice("VOOG", "Vanguard S&P 500 Growth ETF", "VOOG", Etfs.Source.US, "US"),
-            Etfs.Choice("ACWI", "iShares MSCI ACWI ETF", "ACWI", Etfs.Source.US, "US"),
-            Etfs.Choice("MWAC", "Amundi MSCI ACWI II UCITS ETF Acc", "IE000B92KXM1", Etfs.Source.GLOBAL, "justETF"),
-        )
-        assertEquals(list, Etfs.search(list, "  "))
-        assertEquals(listOf("ACWI", "MWAC"), Etfs.search(list, "acwi").map { it.ticker })
-        assertEquals(listOf("VOO", "VOOG"), Etfs.search(list, "voo").map { it.ticker })
     }
 }

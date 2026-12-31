@@ -20,20 +20,16 @@ object Store {
     var range by mutableStateOf(Range.DAY)
         private set
 
-    /** Alpaca keys typed into settings; empty if none were. */
-    var alpacaKey by mutableStateOf("")
+    /** EODHD API key typed into settings; empty if none was. */
+    var eodhdToken by mutableStateOf("")
         private set
-    var alpacaSecret by mutableStateOf("")
-        private set
-    /** What requests are sent with: the keys from settings, or failing that the ones the build came with. */
-    val keyId get() = alpacaKey.ifBlank { BuildConfig.ALPACA_KEY }
-    val secret get() = alpacaSecret.ifBlank { BuildConfig.ALPACA_SECRET }
-    val hasKeys get() = keyId.isNotBlank() && secret.isNotBlank()
+    /** What requests are sent with: the key from settings, or failing that the one the build came with. */
+    val token get() = eodhdToken.ifBlank { BuildConfig.EODHD_TOKEN }
+    val hasKeys get() = token.isNotBlank()
 
-    fun saveKeys(key: String, secret: String) {
-        alpacaKey = key.trim()
-        alpacaSecret = secret.trim()
-        prefs.edit().putString("alpaca_key", alpacaKey).putString("alpaca_secret", alpacaSecret).apply()
+    fun saveToken(value: String) {
+        eodhdToken = value.trim()
+        prefs.edit().putString("eodhd_token", eodhdToken).apply()
     }
 
     fun choose(r: Range) {
@@ -43,12 +39,15 @@ object Store {
 
     fun init(c: Context) {
         prefs = c.getSharedPreferences("stocks", Context.MODE_PRIVATE)
-        alpacaKey = prefs.getString("alpaca_key", "").orEmpty()
-        alpacaSecret = prefs.getString("alpaca_secret", "").orEmpty()
+        eodhdToken = prefs.getString("eodhd_token", "").orEmpty()
         range = Range.entries.firstOrNull { it.name == prefs.getString("range", null) } ?: Range.DAY
         watchlist = try {
             val a = JSONArray(prefs.getString("watchlist", "[]"))
-            List(a.length()) { a.getJSONObject(it).let { o -> Entry(o.getString("s"), o.getString("n")) } }
+            List(a.length()) { a.getJSONObject(it).let { o ->
+                val s = o.getString("s")
+                // Old Alpaca-era symbols had no exchange suffix; EODHD uses TICKER.EXCHANGE.
+                Entry(if ('.' in s) s else "$s.US", o.getString("n"))
+            } }
         } catch (e: Exception) {
             emptyList()
         }
