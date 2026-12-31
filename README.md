@@ -22,7 +22,7 @@ Stocks is an independent project. It is not made by, affiliated with or endorsed
 - A watchlist of up to 50 US stocks and ETFs, in your own order, each with its price, the day's change and a small chart.
 - A page per stock with a line chart over a day, a week, a month, three months, the year to date, a year or five years, and a table of the day's and the year's figures.
 - Search by symbol or name across US-listed stocks and ETFs.
-- Settings > ETFs searches US ETFs via [TickerInside](https://tickerinside.com/api/) (CC BY 4.0) and ETFs listed outside the US via [justETF](https://www.justetf.com/). Choosing an ETF fills the watchlist with its largest US-listed holdings: up to 50 for US funds, and the top 10 that justETF publishes for non-US funds, mapped with [OpenFIGI](https://www.openfigi.com/). The watchlist starts empty until you add stocks or choose an ETF.
+- Settings > ETFs searches US ETFs via [TickerInside](https://tickerinside.com/api/) (CC BY 4.0) and ETFs listed outside the US via [justETF](https://www.justetf.com/). Choosing an ETF fills the watchlist with its top 10 US-listed holdings; TickerInside supplies US funds and justETF supplies non-US funds, with holdings mapped through [OpenFIGI](https://www.openfigi.com/). The watchlist starts empty until you add stocks or choose an ETF.
 - Offline first: the last prices and charts stay on the phone.
 
 ## You need an Alpaca key

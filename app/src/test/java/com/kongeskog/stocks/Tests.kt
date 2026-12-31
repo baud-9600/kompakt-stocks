@@ -337,6 +337,9 @@ class EtfsTest {
             Etfs.parseHoldings(json, names),
         )
         assertEquals(2, Etfs.parseHoldings(json, names, limit = 2).size)
+        val many = (1..12).joinToString(",") { "\"S$it\":${it}" }
+        val manyNames = (1..12).associate { "S$it" to "Stock $it" }
+        assertEquals(10, Etfs.parseHoldings("""{"holdings":{$many}}""", manyNames).size)
     }
 
     @Test

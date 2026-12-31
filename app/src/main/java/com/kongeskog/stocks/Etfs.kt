@@ -130,7 +130,7 @@ object Etfs {
         parseHoldings(body, names)
     }
 
-    fun parseHoldings(json: String, names: Map<String, String>, limit: Int = 50): List<Entry> {
+    fun parseHoldings(json: String, names: Map<String, String>, limit: Int = 10): List<Entry> {
         val root = JSONObject(json)
         val h = root.optJSONObject("holdings") ?: return emptyList()
         val ranked = ArrayList<Pair<String, Double>>()
