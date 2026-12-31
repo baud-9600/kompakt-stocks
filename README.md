@@ -21,8 +21,8 @@ Stocks is an independent project. It is not made by, affiliated with or endorsed
 
 - A watchlist of up to 50 US stocks and ETFs, in your own order, each with its price, the day's change and a small chart.
 - A page per stock with a line chart over a day, a week, a month, three months, the year to date, a year or five years, and a table of the day's and the year's figures.
-- Search by symbol or name, including all 1,526 equity holdings of the Amundi MSCI ACWI II UCITS ETF (IE000B92KXM1) worldwide, bundled from the fund's holdings file of 2026-12-15.
-- A first launch starts with the 50 largest US-listed constituents in the watchlist. The other worldwide holdings open to a fact sheet (country, exchange, currency, ACWI weight, ISIN) but have no price, because Alpaca only quotes US listings.
+- Search by symbol or name, including all 1,526 equity holdings of the bundled Amundi MSCI ACWI II UCITS ETF (IE000B92KXM1) worldwide, from the fund's holdings file of 2026-12-15. The other worldwide holdings open to a fact sheet (country, exchange, currency, ACWI weight, ISIN) but have no price, because Alpaca only quotes US listings.
+- Settings > ETFs searches all US ETFs and fills the watchlist with the chosen fund's largest US-listed holdings (up to 50). ETF catalog and holdings data: [TickerInside](https://tickerinside.com/api/), CC BY 4.0. A bundled Amundi MSCI ACWI preset stays available offline. The watchlist starts empty until you add stocks or choose an ETF.
 - Offline first: the last prices and charts stay on the phone.
 
 ## You need an Alpaca key
@@ -62,4 +62,4 @@ The optional [Finnhub](https://finnhub.io/) key adds company fundamentals; there
 
 ## Licence
 
-[MIT License](LICENSE). Built with Mudita's [Mindful Design](https://github.com/mudita/MMD) library (Apache-2.0).
+[MIT License](LICENSE). Built with Mudita's [Mindful Design](https://github.com/mudita/MMD) library (Apache-2.0). ETF catalog and holdings data by [TickerInside](https://tickerinside.com/api/) under CC BY 4.0.

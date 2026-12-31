@@ -52,11 +52,6 @@ object Store {
         } catch (e: Exception) {
             emptyList()
         }
-        // First launch after the ACWI update starts with the 50 largest US-listed constituents.
-        if (prefs.getInt("acwi_seed", 0) == 0) {
-            prefs.edit().putInt("acwi_seed", 1).apply()
-            if (watchlist.isEmpty()) save(Holdings.seed(c))
-        }
     }
 
     private fun save(list: List<Entry>) {
@@ -75,8 +70,8 @@ object Store {
 
     fun remove(symbol: String) = save(watchlist.filter { it.symbol != symbol })
 
-    /** Replaces the watchlist with the 50 largest US-listed holdings of Amundi MSCI ACWI. */
-    fun loadEtf(c: Context) = save(Holdings.seed(c))
+    /** Replaces the watchlist with the holdings chosen from an ETF. */
+    fun replaceWith(list: List<Entry>) = save(list.take(MAX))
 
     fun move(symbol: String, by: Int) {
         val i = watchlist.indexOfFirst { it.symbol == symbol }

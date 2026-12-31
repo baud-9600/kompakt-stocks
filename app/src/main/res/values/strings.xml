@@ -73,7 +73,14 @@
     <string name="holding_isin">ISIN</string>
     <string name="holding_unlisted">Not listed on Alpaca, so there is no price data.</string>
     <string name="etfs">ETFs</string>
-    <string name="etf_acwi">Amundi MSCI ACWI</string>
-    <string name="etf_acwi_detail">50 largest US-listed holdings</string>
     <string name="etf_choose">Choose</string>
+    <string name="etf_search_placeholder">Search all ETFs</string>
+    <string name="etfs_loading">Loading ETFs</string>
+    <string name="etf_holdings_loading">Loading holdings for %1$s</string>
+    <string name="etf_no_holdings">No US-listed holdings found for %1$s</string>
+    <string name="etf_offline">ETF data unavailable offline</string>
+    <string name="etf_credit">ETF holdings: TickerInside.com (CC BY 4.0)</string>
+    <string name="etf_catalog_offline">ETF list unavailable; showing bundled only.</string>
+    <string name="etf_bundled">Bundled preset · 50 largest US-listed holdings</string>
+    <string name="etf_choose_other">Choose another ETF</string>
 </resources>

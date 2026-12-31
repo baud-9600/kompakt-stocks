@@ -329,3 +329,43 @@ class HoldingsTest {
         assertEquals("TAIWAN SEMICONDUCTOR MANUFACTURING", merged[2].name)
     }
 }
+
+class EtfsTest {
+    @Test
+    fun catalogMergesListsAndRemovesDuplicates() {
+        val json = """
+            {"funds":[{"t":"VOO","n":"Vanguard S&P 500 ETF"}],
+             "sec_funds":[{"t":"ACWI","n":"iShares MSCI ACWI ETF"},{"t":"VOO","n":"Duplicate"}],
+             "derivative_funds":[{"t":"SOXL","n":"Direxion Daily Semiconductor Bull 3X Shares"}]}
+        """.trimIndent()
+        assertEquals(
+            listOf(Entry("ACWI", "iShares MSCI ACWI ETF"), Entry("SOXL", "Direxion Daily Semiconductor Bull 3X Shares"), Entry("VOO", "Vanguard S&P 500 ETF")),
+            Etfs.parseCatalog(json),
+        )
+    }
+
+    @Test
+    fun holdingsAreFilteredToUsListedAndSortedByWeight() {
+        val names = mapOf("AAPL" to "Apple Inc.", "MSFT" to "Microsoft Corporation", "NVDA" to "NVIDIA Corporation")
+        val json = """{"holdings":{"NVDA":8.38,"AAPL":7.36,"2330.TW":4.09,"MSFT":5.77,"UNKNOWN":1.0}}"""
+        assertEquals(
+            listOf(Entry("NVDA", "NVIDIA Corporation"), Entry("AAPL", "Apple Inc."), Entry("MSFT", "Microsoft Corporation")),
+            Etfs.parseHoldings(json, names),
+        )
+        assertEquals(2, Etfs.parseHoldings(json, names, limit = 2).size)
+    }
+
+    @Test
+    fun searchRanksTickerThenNameAndReturnsAllWhenBlank() {
+        val list = listOf(
+            Etfs.Choice("VOO", "Vanguard S&P 500 ETF"),
+            Etfs.Choice("VOOG", "Vanguard S&P 500 Growth ETF"),
+            Etfs.Choice("ACWI", "iShares MSCI ACWI ETF"),
+            Etfs.Choice("AMUNDI", "Amundi MSCI ACWI", bundled = true),
+        )
+        assertEquals(list, Etfs.search(list, "  "))
+        assertEquals(listOf("ACWI", "AMUNDI"), Etfs.search(list, "acwi").map { it.ticker })
+        assertTrue(Etfs.search(list, "acwi").last().bundled)
+        assertEquals(listOf("VOO", "VOOG"), Etfs.search(list, "voo").map { it.ticker })
+    }
+}

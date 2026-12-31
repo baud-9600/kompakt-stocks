@@ -77,7 +77,6 @@ private fun App() {
             Sub.Settings -> SettingsScreen(::pop, onAlpaca = { stack.add(Sub.Keys) }, onEtfs = { stack.add(Sub.Etfs) })
             Sub.Keys -> KeysScreen(::pop)
             Sub.Etfs -> EtfScreen(::pop) {
-                Store.loadEtf(appContext)
                 stack.clear()
                 scope.launch { watchlist.scrollToItem(0) }
             }
