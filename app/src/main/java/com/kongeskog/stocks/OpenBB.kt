@@ -21,7 +21,7 @@ object OpenBB {
         withContext(Dispatchers.IO) {
             val q = query.trim()
             if (q.isEmpty() || base.isEmpty()) return@withContext emptyList()
-            val body = Http.get("${base}/api/v1/equity/search?query=${enc(q)}&provider=$PROVIDER&limit=$limit")
+            val body = Http.get("${base}/api/v1/equity/search?query=${enc(q)}&provider=$PROVIDER")
             parseSearch(body, etfsOnly)
         }
 
