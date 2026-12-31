@@ -30,6 +30,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -80,7 +81,7 @@ fun SearchScreen(state: SearchState, onBack: () -> Unit, onOpen: (Entry) -> Unit
 
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(end = 16.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, "Back") }
+            IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back)) }
             SearchBarMMD(
                 inputField = {
                     SearchBarDefaultsMMD.InputField(
@@ -90,10 +91,10 @@ fun SearchScreen(state: SearchState, onBack: () -> Unit, onOpen: (Entry) -> Unit
                         expanded = false,
                         onExpandedChange = {},
                         modifier = Modifier.focusRequester(requester),
-                        placeholder = { TextMMD("Symbol or company", style = MaterialTheme.typography.bodyMedium) },
+                        placeholder = { TextMMD(stringResource(R.string.symbol_placeholder), style = MaterialTheme.typography.bodyMedium) },
                         leadingIcon = { Icon(Icons.Outlined.Search, null) },
                         trailingIcon = if (state.query.isEmpty()) null else {
-                            { IconButton(onClick = { state.query = "" }) { Icon(Icons.Outlined.Clear, "Clear") } }
+                            { IconButton(onClick = { state.query = "" }) { Icon(Icons.Outlined.Clear, stringResource(R.string.clear)) } }
                         },
                     )
                 },
@@ -105,7 +106,7 @@ fun SearchScreen(state: SearchState, onBack: () -> Unit, onOpen: (Entry) -> Unit
         }
         HorizontalDividerMMD(thickness = 1.dp)
         if (state.searched && state.results.isEmpty()) {
-            Note("No matches")
+            Note(stringResource(R.string.no_matches))
         } else {
             ScrollList(Modifier.weight(1f), state.list) {
                 items(state.results, key = { it.symbol }) { e ->
@@ -121,9 +122,9 @@ fun SearchScreen(state: SearchState, onBack: () -> Unit, onOpen: (Entry) -> Unit
                             TextMMD(e.name, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                         if (Store.has(e.symbol)) {
-                            IconButton(onClick = { Store.remove(e.symbol) }) { Icon(Icons.Outlined.Check, "Remove from list") }
+                            IconButton(onClick = { Store.remove(e.symbol) }) { Icon(Icons.Outlined.Check, stringResource(R.string.remove_from_list)) }
                         } else if (!Store.full) {
-                            IconButton(onClick = { Store.add(e) }) { Icon(Icons.Outlined.Add, "Add to list") }
+                            IconButton(onClick = { Store.add(e) }) { Icon(Icons.Outlined.Add, stringResource(R.string.add_to_list)) }
                         }
                     }
                     HorizontalDividerMMD(thickness = 1.dp)

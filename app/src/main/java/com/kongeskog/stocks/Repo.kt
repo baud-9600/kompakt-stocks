@@ -75,7 +75,7 @@ object Repo {
         problem = e.message
         null
     } catch (e: Exception) {
-        problem = "The data couldn't be read"
+        problem = ui(R.string.error_unreadable)
         null
     }
 

@@ -17,6 +17,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -30,14 +31,14 @@ import com.mudita.mmd.components.text_field.TextFieldMMD
 @Composable
 fun SettingsScreen(onBack: () -> Unit, onAlpaca: () -> Unit) {
     Column(Modifier.fillMaxSize()) {
-        AppBar("Settings", onBack)
+        AppBar(stringResource(R.string.settings), onBack)
         Row(
             Modifier.fillMaxWidth().height(72.dp).clickable(onClick = onAlpaca).padding(horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             TextMMD("Alpaca", Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, maxLines = 1)
             // Says only whether there are keys; they are never shown outside their own page.
-            TextMMD(if (Store.hasKeys) "Set" else "Not set", style = MaterialTheme.typography.bodyLarge, maxLines = 1)
+            TextMMD(if (Store.hasKeys) stringResource(R.string.set) else stringResource(R.string.not_set), style = MaterialTheme.typography.bodyLarge, maxLines = 1)
         }
         HorizontalDividerMMD(thickness = 1.dp)
     }
@@ -57,14 +58,14 @@ fun KeysScreen(onBack: () -> Unit) {
     Column(Modifier.fillMaxSize()) {
         AppBar("Alpaca", onBack)
         Column(Modifier.padding(16.dp)) {
-            TextMMD("Key", style = MaterialTheme.typography.bodyLarge)
+            TextMMD(stringResource(R.string.key), style = MaterialTheme.typography.bodyLarge)
             TextFieldMMD(
                 value = key, onValueChange = { key = it }, modifier = Modifier.fillMaxWidth(),
                 textStyle = MaterialTheme.typography.bodyLarge, singleLine = true,
                 keyboardOptions = plain.copy(imeAction = ImeAction.Next),
             )
             Spacer(Modifier.height(24.dp))
-            TextMMD("Secret", style = MaterialTheme.typography.bodyLarge)
+            TextMMD(stringResource(R.string.secret), style = MaterialTheme.typography.bodyLarge)
             TextFieldMMD(
                 value = secret, onValueChange = { secret = it }, modifier = Modifier.fillMaxWidth(),
                 textStyle = MaterialTheme.typography.bodyLarge, singleLine = true,
@@ -77,7 +78,7 @@ fun KeysScreen(onBack: () -> Unit) {
                     onBack()
                 },
                 modifier = Modifier.fillMaxWidth().height(56.dp),
-            ) { TextMMD("Save", style = MaterialTheme.typography.bodyLarge) }
+            ) { TextMMD(stringResource(R.string.save), style = MaterialTheme.typography.bodyLarge) }
         }
     }
 }
